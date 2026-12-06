@@ -1,0 +1,19 @@
+digraph G {
+  rankdir=LR; bgcolor="white"; fontname="Helvetica";
+  node [fontname="Helvetica", shape=box, style="rounded,filled", fillcolor="#FFF5DA", color="#171717", penwidth=2];
+  edge [fontname="Helvetica", fontsize=10, color="#171717", penwidth=1.6, dir=both];
+  subgraph cluster_clients { label="Clients (client.py, Tkinter GUI)"; style="rounded,dashed"; color="#0879DB";
+    c1 [label="Client 1\nSarah"]; c2 [label="Client 2\nAlanoud"]; c3 [label="Client 3\nDeema"]; c4 [label="Client 4\nSarah A."]; }
+  subgraph cluster_server { label="server.py  (0.0.0.0 : 5050)"; style="rounded"; color="#FF4515"; penwidth=2;
+    accept [label="Main thread\naccept() loop", fillcolor="#FFDA19"];
+    t1 [label="Thread: handle_client\n(Client 1)"]; t2 [label="Thread: handle_client\n(Client 2)"];
+    t3 [label="Thread: handle_client\n(Client 3)"]; t4 [label="Thread: handle_client\n(Client 4)"];
+    state [label="Shared state (one Lock)\nplayers{}  waiting[]  matches{}", shape=cylinder, fillcolor="#FFDA19"];
+    timer [label="Turn timers\nthreading.Timer (10 s)", fillcolor="#FFFFFF"];
+    game [label="game.py\nMatch rules + words.txt", fillcolor="#FFFFFF"];
+  }
+  
+  c1 -> t1 [label="TCP"]; c2 -> t2 [label="TCP"]; c3 -> t3 [label="TCP"]; c4 -> t4 [label="TCP"];
+  accept -> t1 [dir=forward, style=dashed, label="creates one thread\nper client", constraint=false];
+  {t1 t2 t3 t4} -> state [dir=forward]; timer -> state [dir=forward, constraint=false]; state -> game [dir=forward, style=dotted];
+}
